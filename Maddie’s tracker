@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Habit Tracker — 75 Days</title>
+  <style>
+    :root {
+      --bg-blue: #e3f2fd;
+      --card-bg: #ffffff;
+      --card-soft: #f1f8fe;
+      --border: #b6d8f2;
+      --text: #000000;
+      --text-muted: #2c3e50;
+      --pink: #ec4899;
+      --pink-dark: #db2777;
+      --pink-soft: #fce7f3;
+      --pink-border: #f472b6;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-blue);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 12px 48px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.completed {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.14);
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge-75 {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--pink-soft);
+      border: 2px solid var(--pink);
+      color: var(--pink-dark);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .header-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .stat-value.pink {
+      color: var(--pink-dark);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #d6eaf8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f472b6, #ec4899);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-nav-center {
+      text-align: center;
+    }
+
+    .day-nav-center strong {
+      display: block;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .day-nav-center span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-nav {
+      background: var(--card-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--pink);
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Checklist card */
+    .checklist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .checklist-header h2 {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .checklist-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pink-dark);
+    }
+
+    .checklist-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill.done {
+      background: var(--pink);
+      border-color: var(--pink-dark);
+      color: #ffffff;
+    }
+
+    .pill-dot {
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    /* Habit cards */
+    .habit-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn.checked {
+      background: var(--pink);
+      border-color: var(--pink-dark);
+      color: #ffffff;
+    }
+
+    .habit-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .habit-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .habit-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .habit-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Workout options */
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .opt-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn.selected {
+      background: var(--pink);
+      border-color: var(--pink-dark);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(236, 72, 153, 0.35);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 84px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--pink);
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Timer */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary.running {
+      background: var(--pink-soft);
+      border-color: var(--pink);
+      color: var(--pink-dark);
+    }
+
+    .timer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Water checkpoints */
+    .water-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .water-btn {
+      text-align: left;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .water-btn strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .water-btn span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .water-btn.done {
+      background: var(--pink-soft);
+      border-color: var(--pink);
+    }
+
+    .water-btn.done strong {
+      color: var(--pink-dark);
+    }
+
+    /* End Day Card */
+    .end-day-card {
+      text-align: center;
+    }
+
+    .end-day-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      background: var(--pink);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(236, 72, 153, 0.35);
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--pink-dark);
+    }
+
+    .day-status-banner {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pink-dark);
+    }
+
+    /* History & Audit */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fda4af;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logged-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .logged-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .logged-item strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .logged-item small {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .score-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .score-badge.pass {
+      background: var(--pink);
+      border-color: var(--pink-dark);
+      color: #ffffff;
+    }
+
+    .score-badge.miss {
+      background: #fce7f3;
+      border-color: #f472b6;
+      color: #9d174d;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header Summary Card -->
+    <div class="card">
+      <div class="header-top">
+        <div class="badge-75">75</div>
+        <div class="header-title">
+          <h1>Daily Habit Tracker</h1>
+          <p id="dateRangeText">Start: 1 Jan 2027 → Target: 16 Mar 2027 · Cutoff: Bedtime</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Challenge Day</div>
+          <div class="stat-value pink" id="statChallengeDay">Day 1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pass Rate</div>
+          <div class="stat-value" id="statPassRate">100%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Passed</div>
+          <div class="stat-value" id="statPassed">0 / 75</div>
+        </div>
+      </div>
+
+      <div class="progress-header">
+        <span>75-Day Progress (-10 day penalty on miss)</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="day-nav">
+        <button class="btn-nav" id="prevDayBtn">← Prev</button>
+        <div class="day-nav-center">
+          <strong id="navDayLabel">Day 1 / 75</strong>
+          <span id="navDateLabel">Fri, 1 Jan 2027</span>
+        </div>
+        <button class="btn-nav" id="nextDayBtn">Next →</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabTodayBtn">Today</button>
+      <button class="tab-btn" id="tabHistoryBtn">History &amp; Audit</button>
+    </div>
+
+    <!-- TODAY VIEW -->
+    <div id="todayView" style="display:flex; flex-direction:column; gap:14px;">
+      <!-- Today's Checklist -->
+      <div class="card">
+        <div class="checklist-header">
+          <h2>Today's Checklist</h2>
+          <span class="checklist-count" id="checklistCount">0 / 5 COMPLETE</span>
+        </div>
+        <div class="checklist-pills" id="checklistPills"></div>
+      </div>
+
+      <!-- 1. Workout -->
+      <div class="card" id="card-workout">
+        <div class="habit-head">
+          <button class="check-btn" data-toggle="workout" aria-label="Toggle workout">✓</button>
+          <div class="habit-body">
+            <div class="habit-title-row">
+              <div class="habit-title">1. Daily Workout 30 Min</div>
+              <span class="tag">Continuous</span>
+            </div>
+            <p class="habit-desc">30 consecutive minutes (indoor or outdoor). Pick your session type below.</p>
+
+            <div class="option-group" id="workoutOptions">
+              <button type="button" class="opt-btn" data-type="Stretching">Stretching</button>
+              <button type="button" class="opt-btn" data-type="Running">Running</button>
+              <button type="button" class="opt-btn" data-type="Cheer">Cheer</button>
+              <button type="button" class="opt-btn" data-type="Other">Other</button>
+            </div>
+
+            <div class="input-row">
+              <input type="text" id="workoutNote" placeholder="e.g. Walk, Cheer practice, Stretch" />
+              <input type="number" id="workoutMinutes" min="0" placeholder="Min" />
+            </div>
+
+            <div class="timer-row">
+              <button type="button" class="btn-secondary" id="timerStartBtn">⏱ 5-20-5 Timer</button>
+              <button type="button" class="btn-secondary" id="timerResetBtn">Reset</button>
+              <span id="timerDisplay" style="font-weight:800; font-size:14px;">30:00</span>
+            </div>
+            <div class="timer-note" id="timerPhase">5m warm · 20m main · 5m cool</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Water -->
+      <div class="card" id="card-water">
+        <div class="habit-head">
+          <button class="check-btn" data-toggle="water" aria-label="Toggle water">✓</button>
+          <div class="habit-body">
+            <div class="habit-title-row">
+              <div class="habit-title">2. Drink 1.5 Litre Water</div>
+              <span class="tag" id="waterTag">0.0 / 1.5 L</span>
+            </div>
+            <p class="habit-desc">3 × 500 mL checkpoints. Plain water counts toward your 1.5 L target.</p>
+            <div class="water-grid">
+              <button type="button" class="water-btn" data-water="0">
+                <strong>Morning</strong>
+                <span>500 mL</span>
+              </button>
+              <button type="button" class="water-btn" data-water="1">
+                <strong>Midday</strong>
+                <span>500 mL</span>
+              </button>
+              <button type="button" class="water-btn" data-water="2">
+                <strong>Afternoon</strong>
+                <span>500 mL</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Healthy Meal -->
+      <div class="card" id="card-meal">
+        <div class="habit-head">
+          <button class="check-btn" data-toggle="meal" aria-label="Toggle healthy meal">✓</button>
+          <div class="habit-body">
+            <div class="habit-title-row">
+              <div class="habit-title">3. At Least One Healthy Meal</div>
+              <span class="tag">Nutrition</span>
+            </div>
+            <p class="habit-desc">Record what healthy meal you had today.</p>
+            <textarea id="mealText" placeholder="What was your healthy meal?"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Reading -->
+      <div class="card" id="card-reading">
+        <div class="habit-head">
+          <button class="check-btn" data-toggle="reading" aria-label="Toggle reading">✓</button>
+          <div class="habit-body">
+            <div class="habit-title-row">
+              <div class="habit-title">4. 5 Pages of Reading</div>
+              <span class="tag">Daily</span>
+            </div>
+            <p class="habit-desc">Complete 5 pages before you go to bed.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Gratitude Journal -->
+      <div class="card" id="card-gratitude">
+        <div class="habit-head">
+          <button class="check-btn" data-toggle="gratitude" aria-label="Toggle gratitude journal">✓</button>
+          <div class="habit-body">
+            <div class="habit-title-row">
+              <div class="habit-title">5. Gratitude Journal</div>
+              <span class="tag">Mindset</span>
+            </div>
+            <p class="habit-desc">Write down something you are grateful for today.</p>
+            <textarea id="gratitudeText" placeholder="Today I am grateful for..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- End of Day -->
+      <div class="card end-day-card">
+        <p>Cutoff is <strong>whenever you go to bed</strong>. Missing any task drops your challenge counter back <strong>10 days</strong> (min Day 1).</p>
+        <button type="button" class="btn-primary" id="endDayBtn">End Day / Going to Bed</button>
+        <div class="day-status-banner" id="dayStatusBanner"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY & AUDIT VIEW -->
+    <div id="historyView" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <h2 style="font-size:16px; margin-bottom:6px;">Challenge Start Date</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;" id="historyDateSummary">
+          Set up for 75 days. To start over, cancel and restart below.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="date" id="startDateInput" style="padding:8px 10px; border-radius:10px; border:1.5px solid var(--border); background:var(--card-soft); color:var(--text);" />
+          <button type="button" class="btn-danger" id="resetChallengeBtn">Cancel Challenge &amp; Restart</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:16px;">Audit Summary</h2>
+        <div class="audit-grid">
+          <div class="stat-box">
+            <div class="stat-label">Completion</div>
+            <div class="stat-value pink" id="auditCompletion">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Top Friction</div>
+            <div class="stat-value" id="auditFriction" style="font-size:14px;">None</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Logged</div>
+            <div class="stat-value" id="auditLoggedCount">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:16px;">Logged Days</h2>
+        <div class="logged-list" id="loggedDaysList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_DAYS = 75;
+    const STORAGE_KEY = "daily_habit_tracker_v1";
+    const HABITS = [
+      { key: "workout", label: "Workout" },
+      { key: "water", label: "Water" },
+      { key: "meal", label: "Healthy Meal" },
+      { key: "reading", label: "Reading" },
+      { key: "gratitude", label: "Gratitude" }
+    ];
+
+    function defaultState() {
+      return {
+        startDate: "2027-01-01",
+        currentDay: 1,
+        challengeDay: 1,
+        days: {}
+      };
+    }
+
+    function createEmptyDay() {
+      return {
+        workout: false,
+        workoutType: "Stretching",
+        workoutNote: "",
+        workoutMinutes: 30,
+        water: false,
+        waterChecks: [false, false, false],
+        meal: false,
+        mealText: "",
+        reading: false,
+        gratitude: false,
+        gratitudeText: "",
+        ended: false,
+        passed: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, days: parsed.days || {} };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDayData(dayNum) {
+      if (!state.days[dayNum]) {
+        state.days[dayNum] = createEmptyDay();
+      }
+      if (!Array.isArray(state.days[dayNum].waterChecks)) {
+        state.days[dayNum].waterChecks = [false, false, false];
+      }
+      return state.days[dayNum];
+    }
+
+    function getDateForDay(dayNum) {
+      const [y, m, d] = state.startDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + (dayNum - 1));
+      return dt;
+    }
+
+    function formatShortDate(dt) {
+      return dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function formatFullDate(dt) {
+      return dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function countCompleted(dayData) {
+      return HABITS.reduce((acc, h) => acc + (dayData[h.key] ? 1 : 0), 0);
+    }
+
+    function renderHeader() {
+      const startDt = getDateForDay(1);
+      const endDt = getDateForDay(TOTAL_DAYS);
+      document.getElementById("dateRangeText").textContent =
+        `Start: ${formatShortDate(startDt)} → Target: ${formatShortDate(endDt)} · Cutoff: Bedtime`;
+
+      const endedDays = Object.values(state.days).filter((d) => d.ended);
+      const passedDays = endedDays.filter((d) => d.passed).length;
+      const passRate = endedDays.length ? Math.round((passedDays / endedDays.length) * 100) : 100;
+      const pct = Math.round((passedDays / TOTAL_DAYS) * 100);
+
+      document.getElementById("statChallengeDay").textContent = `Day ${state.challengeDay}`;
+      document.getElementById("statPassRate").textContent = `${passRate}%`;
+      document.getElementById("statPassed").textContent = `${passedDays} / ${TOTAL_DAYS}`;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      document.getElementById("navDayLabel").textContent = `Day ${state.currentDay} / ${TOTAL_DAYS}`;
+      document.getElementById("navDateLabel").textContent = formatFullDate(getDateForDay(state.currentDay));
+      document.getElementById("prevDayBtn").disabled = state.currentDay <= 1;
+      document.getElementById("nextDayBtn").disabled = state.currentDay >= TOTAL_DAYS;
+    }
+
+    function renderToday() {
+      const d = getDayData(state.currentDay);
+      const doneCount = countCompleted(d);
+
+      document.getElementById("checklistCount").textContent = `${doneCount} / 5 COMPLETE`;
+      const pillsEl = document.getElementById("checklistPills");
+      pillsEl.innerHTML = HABITS.map((h) => {
+        const done = !!d[h.key];
+        return `
+          <button type="button" class="pill ${done ? "done" : ""}" data-toggle="${h.key}">
+            <span class="pill-dot">${done ? "✓" : "○"}</span>
+            <span>${h.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      HABITS.forEach((h) => {
+        const card = document.getElementById(`card-${h.key}`);
+        const checkBtn = card.querySelector(`.check-btn[data-toggle="${h.key}"]`);
+        const isDone = !!d[h.key];
+        card.classList.toggle("completed", isDone);
+        checkBtn.classList.toggle("checked", isDone);
+      });
+
+      // Workout options
+      document.querySelectorAll("#workoutOptions .opt-btn").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.type === d.workoutType);
+      });
+      document.getElementById("workoutNote").value = d.workoutNote || "";
+      document.getElementById("workoutMinutes").value = d.workoutMinutes ?? 30;
+
+      // Water
+      const waterDone = d.waterChecks.filter(Boolean).length;
+      document.getElementById("waterTag").textContent = `${(waterDone * 0.5).toFixed(1)} / 1.5 L`;
+      document.querySelectorAll(".water-btn").forEach((btn) => {
+        const idx = Number(btn.dataset.water);
+        btn.classList.toggle("done", !!d.waterChecks[idx]);
+      });
+
+      // Meal & Gratitude
+      document.getElementById("mealText").value = d.mealText || "";
+      document.getElementById("gratitudeText").value = d.gratitudeText || "";
+
+      // End day banner
+      const banner = document.getElementById("dayStatusBanner");
+      if (d.ended) {
+        banner.textContent = d.passed
+          ? "Day passed! All 5 habits logged."
+          : "Day ended with missed habits (-10 day penalty applied).";
+      } else {
+        banner.textContent = "";
+      }
+    }
+
+    function renderHistory() {
+      const startDt = getDateForDay(1);
+      const endDt = getDateForDay(TOTAL_DAYS);
+      document.getElementById("startDateInput").value = state.startDate;
+      document.getElementById("historyDateSummary").textContent =
+        `Set up for 75 days (${formatShortDate(startDt)} → ${formatShortDate(endDt)}). To start over, cancel and restart below.`;
+
+      const keys = Object.keys(state.days)
+        .map(Number)
+        .filter((k) => {
+          const day = state.days[k];
+          return day.ended || countCompleted(day) > 0 || (day.mealText && day.mealText.trim()) || (day.gratitudeText && day.gratitudeText.trim());
+        })
+        .sort((a, b) => b - a);
+
+      document.getElementById("auditLoggedCount").textContent = keys.length;
+
+      if (keys.length === 0) {
+        document.getElementById("auditCompletion").textContent = "—";
+        document.getElementById("auditFriction").textContent = "None";
+      } else {
+        const totalPossible = keys.length * 5;
+        const totalDone = keys.reduce((acc, k) => acc + countCompleted(state.days[k]), 0);
+        document.getElementById("auditCompletion").textContent = `${Math.round((totalDone / totalPossible) * 100)}%`;
+
+        const misses = {};
+        HABITS.forEach((h) => (misses[h.label] = 0));
+        keys.forEach((k) => {
+          HABITS.forEach((h) => {
+            if (!state.days[k][h.key]) misses[h.label]++;
+          });
+        });
+        const top = Object.entries(misses).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("auditFriction").textContent = top[1] > 0 ? top[0] : "None";
+      }
+
+      const listEl = document.getElementById("loggedDaysList");
+      if (keys.length === 0) {
+        listEl.innerHTML = `<p style="font-size:13px; color:var(--text-muted); padding:8px 0;">No days logged yet. Check off a habit or tap End Day to start your history.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = keys.map((dayNum) => {
+        const d = state.days[dayNum];
+        const done = countCompleted(d);
+        const dt = formatFullDate(getDateForDay(dayNum));
+        const badgeClass = d.ended ? (d.passed ? "pass" : "miss") : "";
+        const workoutLabel = d.workoutType ? `${d.workoutType}` : "Workout";
+        return `
+          <div class="logged-item" data-jump="${dayNum}">
+            <div>
+              <strong>Day ${dayNum} · ${dt}</strong>
+              <small>${workoutLabel}${d.workoutMinutes ? ` (${d.workoutMinutes} min)` : ""}${d.ended ? (d.passed ? " · Passed" : " · Missed") : ""}</small>
+            </div>
+            <span class="score-badge ${badgeClass}">${done}/5</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderToday();
+      renderHistory();
+    }
+
+    // Tabs
+    const tabTodayBtn = document.getElementById("tabTodayBtn");
+    const tabHistoryBtn = document.getElementById("tabHistoryBtn");
+    const todayView = document.getElementById("todayView");
+    const historyView = document.getElementById("historyView");
+
+    tabTodayBtn.addEventListener("click", () => {
+      tabTodayBtn.classList.add("active");
+      tabHistoryBtn.classList.remove("active");
+      todayView.classList.remove("hidden");
+      historyView.classList.add("hidden");
+    });
+
+    tabHistoryBtn.addEventListener("click", () => {
+      tabHistoryBtn.classList.add("active");
+      tabTodayBtn.classList.remove("active");
+      historyView.classList.remove("hidden");
+      todayView.classList.add("hidden");
+      renderHistory();
+    });
+
+    // Day Navigation
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      if (state.currentDay > 1) {
+        state.currentDay--;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      if (state.currentDay < TOTAL_DAYS) {
+        state.currentDay++;
+        saveState();
+        renderAll();
+      }
+    });
+
+    // Event delegation for checkboxes, checklist pills, and history jump
+    document.body.addEventListener("click", (e) => {
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (toggleBtn) {
+        const key = toggleBtn.dataset.toggle;
+        const d = getDayData(state.currentDay);
+        d[key] = !d[key];
+        if (key === "water") {
+          d.waterChecks = d.water ? [true, true, true] : [false, false, false];
+        }
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const optBtn = e.target.closest("#workoutOptions .opt-btn");
+      if (optBtn) {
+        const d = getDayData(state.currentDay);
+        d.workoutType = optBtn.dataset.type;
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const waterBtn = e.target.closest(".water-btn");
+      if (waterBtn) {
+        const idx = Number(waterBtn.dataset.water);
+        const d = getDayData(state.currentDay);
+        d.waterChecks[idx] = !d.waterChecks[idx];
+        d.water = d.waterChecks.every(Boolean);
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const jumpItem = e.target.closest(".logged-item[data-jump]");
+      if (jumpItem) {
+        state.currentDay = Number(jumpItem.dataset.jump);
+        saveState();
+        tabTodayBtn.click();
+        renderAll();
+      }
+    });
+
+    // Text inputs
+    document.getElementById("workoutNote").addEventListener("input", (e) => {
+      getDayData(state.currentDay).workoutNote = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("workoutMinutes").addEventListener("input", (e) => {
+      getDayData(state.currentDay).workoutMinutes = Number(e.target.value) || 0;
+      saveState();
+    });
+
+    document.getElementById("mealText").addEventListener("input", (e) => {
+      getDayData(state.currentDay).mealText = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("gratitudeText").addEventListener("input", (e) => {
+      getDayData(state.currentDay).gratitudeText = e.target.value;
+      saveState();
+    });
+
+    // 5-20-5 Workout Timer
+    let timerSeconds = 30 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      const phaseEl = document.getElementById("timerPhase");
+      if (timerSeconds > 25 * 60) phaseEl.textContent = "Warm-up (5 min) · 20m main · 5m cool";
+      else if (timerSeconds > 5 * 60) phaseEl.textContent = "Main workout (20 min) · 5m cool";
+      else if (timerSeconds > 0) phaseEl.textContent = "Cool-down (5 min)";
+      else phaseEl.textContent = "Workout complete!";
+    }
+
+    document.getElementById("timerStartBtn").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.classList.remove("running");
+        btn.textContent = "⏱ Resume Timer";
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 30 * 60;
+        btn.classList.add("running");
+        btn.textContent = "⏸ Pause Timer";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.classList.remove("running");
+            btn.textContent = "⏱ 5-20-5 Timer";
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timerResetBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 30 * 60;
+      const startBtn = document.getElementById("timerStartBtn");
+      startBtn.classList.remove("running");
+      startBtn.textContent = "⏱ 5-20-5 Timer";
+      updateTimerDisplay();
+    });
+
+    // End Day / Going to Bed
+    document.getElementById("endDayBtn").addEventListener("click", () => {
+      const d = getDayData(state.currentDay);
+      const done = countCompleted(d);
+      const passed = done === 5;
+      d.ended = true;
+      d.passed = passed;
+
+      if (passed) {
+        state.challengeDay = Math.min(TOTAL_DAYS, state.challengeDay + 1);
+      } else {
+        state.challengeDay = Math.max(1, state.challengeDay - 10);
+      }
+
+      if (state.currentDay < TOTAL_DAYS) {
+        state.currentDay++;
+      }
+
+      saveState();
+      renderAll();
+    });
+
+    // Start Date & Reset Challenge
+    document.getElementById("startDateInput").addEventListener("change", (e) => {
+      if (e.target.value) {
+        state.startDate = e.target.value;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("resetChallengeBtn").addEventListener("click", () => {
+      if (confirm("Cancel current challenge and reset all logged days?")) {
+        state = defaultState();
+        saveState();
+        renderAll();
+      }
+    });
+
+    updateTimerDisplay();
+    renderAll();
+  </script>
+</body>
+</html>
